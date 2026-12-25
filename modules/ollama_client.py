@@ -8,7 +8,7 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 def ask_ollama(user_text, history=None):
     if not GROQ_API_KEY:
-        raise ValueError("GROQ_API_KEY set nahi hai. Vercel Environment Variables mein add karo.")
+        return "Error: GROQ_API_KEY set nahi hai. Vercel Environment Variables mein add karo."
 
     if history is None:
         history = []
@@ -43,6 +43,8 @@ def ask_ollama(user_text, history=None):
     }
 
     resp = requests.post(GROQ_URL, headers=headers, json=payload, timeout=25)
-    resp.raise_for_status()
+    if not resp.ok:
+        return f"Groq Error ({resp.status_code}) [model={GROQ_MODEL}]: {resp.text}"
+
     data = resp.json()
     return data["choices"][0]["message"]["content"]
