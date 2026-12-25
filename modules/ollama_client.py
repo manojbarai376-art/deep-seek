@@ -5,6 +5,20 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
 
+BAD_KEYWORDS = (
+    "whisper",
+    "guard",
+    "tts",
+    "orpheus",
+    "canopylabs",
+    "playai",
+    "audio",
+    "speech",
+    "distil-whisper",
+    "embed",
+    "safeguard",
+)
+
 
 def get_active_model(needs_vision=False):
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}"}
@@ -23,25 +37,31 @@ def get_active_model(needs_vision=False):
                     if vp in models:
                         return vp
                 for m in models:
-                    if "vision" in m or "scout" in m or "maverick" in m:
+                    low = m.lower()
+                    if ("vision" in low or "scout" in low or "maverick" in low) and not any(b in low for b in BAD_KEYWORDS):
                         return m
             else:
                 preferred = [
+                    "llama-3.3-70b-versatile",
                     "llama-3.1-8b-instant",
+                    "meta-llama/llama-4-scout-17b-16e-instruct",
+                    "openai/gpt-oss-120b",
+                    "openai/gpt-oss-20b",
+                    "qwen/qwen3-32b",
                     "llama3-8b-8192",
                     "llama3-70b-8192",
-                    "mixtral-8x7b-32768",
                     "gemma2-9b-it",
                 ]
                 for p in preferred:
                     if p in models:
                         return p
                 for m in models:
-                    if "whisper" not in m and "guard" not in m and "tts" not in m:
+                    low = m.lower()
+                    if not any(b in low for b in BAD_KEYWORDS):
                         return m
     except Exception:
         pass
-    return "llama-3.2-11b-vision-preview" if needs_vision else "llama-3.1-8b-instant"
+    return "meta-llama/llama-4-scout-17b-16e-instruct" if needs_vision else "llama-3.1-8b-instant"
 
 
 def ask_ollama(user_text, history=None, image_data_url=None):
