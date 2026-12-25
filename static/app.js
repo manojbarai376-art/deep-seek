@@ -6,7 +6,6 @@ const voiceToggle = document.getElementById("voiceToggle");
 const clearBtn = document.getElementById("clearBtn");
 const welcomeCard = document.getElementById("welcomeCard");
 
-// Image & Camera Elements
 const plusBtn = document.getElementById("plusBtn");
 const attachMenu = document.getElementById("attachMenu");
 const openCameraBtn = document.getElementById("openCameraBtn");
@@ -23,7 +22,6 @@ let recognition = null;
 let isListening = false;
 let selectedImageDataUrl = null;
 
-// Toggle Plus Menu
 plusBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   const isOpen = attachMenu.style.display === "flex";
@@ -66,13 +64,11 @@ removeImgBtn.addEventListener("click", () => {
   galleryInput.value = "";
 });
 
-// Auto-resize textarea
 userInput.addEventListener("input", () => {
   userInput.style.height = "auto";
   userInput.style.height = Math.min(userInput.scrollHeight, 140) + "px";
 });
 
-// Enter = Send, Shift+Enter = New Line
 userInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
@@ -224,7 +220,6 @@ async function sendMessage() {
   }
 }
 
-// Voice Input (Mic)
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
