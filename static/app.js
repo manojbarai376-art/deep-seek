@@ -6,10 +6,65 @@ const voiceToggle = document.getElementById("voiceToggle");
 const clearBtn = document.getElementById("clearBtn");
 const welcomeCard = document.getElementById("welcomeCard");
 
+// Image & Camera Elements
+const plusBtn = document.getElementById("plusBtn");
+const attachMenu = document.getElementById("attachMenu");
+const openCameraBtn = document.getElementById("openCameraBtn");
+const openGalleryBtn = document.getElementById("openGalleryBtn");
+const cameraInput = document.getElementById("cameraInput");
+const galleryInput = document.getElementById("galleryInput");
+const imagePreviewWrap = document.getElementById("imagePreviewWrap");
+const imagePreview = document.getElementById("imagePreview");
+const removeImgBtn = document.getElementById("removeImgBtn");
+
 let autoVoice = true;
 let chatHistory = [];
 let recognition = null;
 let isListening = false;
+let selectedImageDataUrl = null;
+
+// Toggle Plus Menu
+plusBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const isOpen = attachMenu.style.display === "flex";
+  attachMenu.style.display = isOpen ? "none" : "flex";
+});
+
+document.addEventListener("click", () => {
+  attachMenu.style.display = "none";
+});
+
+openCameraBtn.addEventListener("click", () => {
+  attachMenu.style.display = "none";
+  cameraInput.click();
+});
+
+openGalleryBtn.addEventListener("click", () => {
+  attachMenu.style.display = "none";
+  galleryInput.click();
+});
+
+function handleImageSelect(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    selectedImageDataUrl = e.target.result;
+    imagePreview.src = selectedImageDataUrl;
+    imagePreviewWrap.style.display = "block";
+  };
+  reader.readAsDataURL(file);
+}
+
+cameraInput.addEventListener("change", (e) => handleImageSelect(e.target.files[0]));
+galleryInput.addEventListener("change", (e) => handleImageSelect(e.target.files[0]));
+
+removeImgBtn.addEventListener("click", () => {
+  selectedImageDataUrl = null;
+  imagePreview.src = "";
+  imagePreviewWrap.style.display = "none";
+  cameraInput.value = "";
+  galleryInput.value = "";
+});
 
 // Auto-resize textarea
 userInput.addEventListener("input", () => {
@@ -51,7 +106,7 @@ function sendSuggestion(text) {
   sendMessage();
 }
 
-function appendMessage(role, text) {
+function appendMessage(role, text, imgUrl = null) {
   if (welcomeCard) welcomeCard.style.display = "none";
 
   const row = document.createElement("div");
@@ -66,7 +121,19 @@ function appendMessage(role, text) {
 
   const bubble = document.createElement("div");
   bubble.className = "bubble";
-  bubble.textContent = text;
+
+  if (imgUrl) {
+    const img = document.createElement("img");
+    img.src = imgUrl;
+    img.className = "chat-img";
+    bubble.appendChild(img);
+  }
+
+  if (text) {
+    const textNode = document.createElement("div");
+    textNode.textContent = text;
+    bubble.appendChild(textNode);
+  }
 
   if (role === "ai") {
     const actions = document.createElement("div");
@@ -121,12 +188,15 @@ function speakText(text) {
 
 async function sendMessage() {
   const text = userInput.value.trim();
-  if (!text) return;
+  const imgToSend = selectedImageDataUrl;
+  if (!text && !imgToSend) return;
 
   userInput.value = "";
   userInput.style.height = "auto";
-  appendMessage("user", text);
-  chatHistory.push({ role: "user", content: text });
+  removeImgBtn.click();
+
+  appendMessage("user", text || "Is photo ko dekho aur batao kya hai.", imgToSend);
+  chatHistory.push({ role: "user", content: text || "Is photo ko dekho." });
 
   const typingRow = showTyping();
 
@@ -134,7 +204,11 @@ async function sendMessage() {
     const res = await fetch("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, history: chatHistory }),
+      body: JSON.stringify({
+        message: text || "Is photo mein kya hai? Simple Hinglish mein batao.",
+        image: imgToSend,
+        history: chatHistory,
+      }),
     });
     const data = await res.json();
     typingRow.remove();

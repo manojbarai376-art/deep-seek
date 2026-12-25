@@ -38,7 +38,7 @@
       <div class="welcome-card" id="welcomeCard">
         <div class="welcome-logo">DS</div>
         <h2>Hi! Main DeepSeek hoon</h2>
-        <p>Kuch bhi puchho — coding, ideas, ya normal baat. Bolo ya type karo!</p>
+        <p>Kuch bhi puchho — coding, ideas, photo ya normal baat. Bolo ya type karo!</p>
         <div class="suggestions">
           <button class="chip" onclick="sendSuggestion('Aaj ka mausam ya koi cool tech idea batao')">💡 Cool tech idea</button>
           <button class="chip" onclick="sendSuggestion('Python mein ek simple API kaise banate hain?')">🐍 Python API</button>
@@ -49,13 +49,33 @@
 
     <!-- Bottom Input Dock -->
     <footer class="composer-wrap">
+      <!-- Image Preview Bar -->
+      <div id="imagePreviewWrap" class="image-preview-wrap" style="display: none;">
+        <div class="preview-item">
+          <img id="imagePreview" src="" alt="Preview" />
+          <button id="removeImgBtn" class="remove-img-btn" title="Remove">×</button>
+        </div>
+      </div>
+
+      <!-- Plus Menu Popup -->
+      <div id="attachMenu" class="attach-menu" style="display: none;">
+        <button id="openCameraBtn" class="attach-option">
+          <span>📷</span> Camera
+        </button>
+        <button id="openGalleryBtn" class="attach-option">
+          <span>🖼️</span> Gallery / File
+        </button>
+      </div>
+
+      <!-- Hidden File Inputs -->
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+      <input type="file" id="galleryInput" accept="image/*" hidden />
+
       <div class="composer">
-        <button id="micBtn" class="mic-btn" title="Bol kar puchho">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" y1="19" x2="12" y2="23"/>
-            <line x1="8" y1="23" x2="16" y2="23"/>
+        <button id="plusBtn" class="mic-btn" title="Photo add karo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
         </button>
 
@@ -65,6 +85,15 @@
           placeholder="Message DeepSeek..."
           autocomplete="off"
         ></textarea>
+
+        <button id="micBtn" class="mic-btn" title="Bol kar puchho">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
 
         <button id="sendBtn" class="send-btn" title="Send (Enter)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
