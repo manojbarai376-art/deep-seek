@@ -262,3 +262,16 @@ micBtn.addEventListener("click", () => {
     recognition.start();
   }
 });
+
+// Mobile Keyboard Viewport Fix
+if (window.visualViewport) {
+  const appContainer = document.querySelector(".app-container");
+  const adjustViewport = () => {
+    appContainer.style.height = `${window.visualViewport.height}px`;
+    window.scrollTo(0, 0);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  };
+  window.visualViewport.addEventListener("resize", adjustViewport);
+  window.visualViewport.addEventListener("scroll", adjustViewport);
+  adjustViewport();
+}
