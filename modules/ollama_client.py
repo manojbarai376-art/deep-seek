@@ -28,7 +28,7 @@ def get_active_model(needs_vision=False):
             models = [m["id"] for m in r.json().get("data", [])]
             if needs_vision:
                 vision_preferred = [
-                    "meta-llama/llama-4-scout-17b-16e-instruct",
+                    "llama-3.3-70b-versatile",
                     "meta-llama/llama-4-maverick-17b-128e-instruct",
                     "llama-3.2-11b-vision-preview",
                     "llama-3.2-90b-vision-preview",
@@ -44,7 +44,7 @@ def get_active_model(needs_vision=False):
                 preferred = [
                     "llama-3.3-70b-versatile",
                     "llama-3.1-8b-instant",
-                    "meta-llama/llama-4-scout-17b-16e-instruct",
+                    "llama-3.3-70b-versatile",
                     "openai/gpt-oss-120b",
                     "openai/gpt-oss-20b",
                     "qwen/qwen3-32b",
@@ -61,7 +61,7 @@ def get_active_model(needs_vision=False):
                         return m
     except Exception:
         pass
-    return "meta-llama/llama-4-scout-17b-16e-instruct" if needs_vision else "llama-3.1-8b-instant"
+    return "llama-3.3-70b-versatile" if needs_vision else "llama-3.1-8b-instant"
 
 
 def ask_ollama(user_text, history=None, image_data_url=None):

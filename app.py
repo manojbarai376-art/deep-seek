@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, Response
+from flask import Flask, render_template, request, jsonify, Response  # type: ignore[import-not-found]
 from modules.ollama_client import ask_ollama
 from modules.cartesia_tts import generate_voice
 
