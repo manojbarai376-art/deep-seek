@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DeepSeek AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header>
+    <span class="title">DeepSeek AI</span>
+    <button id="autoVoiceBtn" class="voice-toggle on" onclick="toggleAutoVoice()">🔊 ON</button>
+  </header>
+
+  <div id="chat"></div>
+
+  <div id="voiceBar" class="voice-bar hidden">
+    <div class="wave-dots">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <span id="voiceStatus">Sun raha hoon... boliye</span>
+    <button class="cancel-mic" onclick="stopMic()">✕</button>
+  </div>
+
+  <footer>
+    <button id="micBtn" class="mic-btn" onclick="toggleMic()" title="Voice Input">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="22"></line>
+      </svg>
+    </button>
+    <textarea id="prompt" placeholder="Bolo ya apna sawal likho..."></textarea>
+    <button id="sendBtn" onclick="sendMessage()">Send</button>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
