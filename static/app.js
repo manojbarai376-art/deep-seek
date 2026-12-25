@@ -1,186 +1,195 @@
-const chat = document.getElementById("chat");
-const promptInput = document.getElementById("prompt");
+const chatBox = document.getElementById("chatBox");
+const userInput = document.getElementById("userInput");
 const sendBtn = document.getElementById("sendBtn");
-const autoVoiceBtn = document.getElementById("autoVoiceBtn");
 const micBtn = document.getElementById("micBtn");
-const voiceBar = document.getElementById("voiceBar");
-const voiceStatus = document.getElementById("voiceStatus");
+const voiceToggle = document.getElementById("voiceToggle");
+const clearBtn = document.getElementById("clearBtn");
+const welcomeCard = document.getElementById("welcomeCard");
 
-let autoSpeak = true;
-let currentAudio = null;
-let ttsController = null;
+let autoVoice = true;
+let chatHistory = [];
 let recognition = null;
 let isListening = false;
-let activeSpeakBtn = null;
 
-function toggleAutoVoice() {
-  autoSpeak = !autoSpeak;
-  autoVoiceBtn.textContent = autoSpeak ? "🔊 ON" : "🔇 OFF";
-  autoVoiceBtn.classList.toggle("on", autoSpeak);
-  if (!autoSpeak) stopAudio();
+// Auto-resize textarea
+userInput.addEventListener("input", () => {
+  userInput.style.height = "auto";
+  userInput.style.height = Math.min(userInput.scrollHeight, 140) + "px";
+});
+
+// Enter = Send, Shift+Enter = New Line
+userInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+sendBtn.addEventListener("click", sendMessage);
+
+voiceToggle.addEventListener("click", () => {
+  autoVoice = !autoVoice;
+  voiceToggle.classList.toggle("active", autoVoice);
+  voiceToggle.querySelector(".label").textContent = autoVoice ? "ON" : "OFF";
+  if (!autoVoice && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+});
+
+clearBtn.addEventListener("click", () => {
+  chatHistory = [];
+  chatBox.innerHTML = "";
+  if (welcomeCard) {
+    chatBox.appendChild(welcomeCard);
+    welcomeCard.style.display = "flex";
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+
+function sendSuggestion(text) {
+  userInput.value = text;
+  sendMessage();
 }
 
-function stopAudio() {
-  if (ttsController) ttsController.abort();
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
-    currentAudio = null;
+function appendMessage(role, text) {
+  if (welcomeCard) welcomeCard.style.display = "none";
+
+  const row = document.createElement("div");
+  row.className = `msg-row ${role}`;
+
+  if (role === "ai") {
+    const avatar = document.createElement("div");
+    avatar.className = "ai-avatar";
+    avatar.textContent = "DS";
+    row.appendChild(avatar);
   }
-  if (activeSpeakBtn) {
-    activeSpeakBtn.textContent = "🔊 Suno";
-    activeSpeakBtn = null;
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+
+  if (role === "ai") {
+    const actions = document.createElement("div");
+    actions.className = "msg-actions";
+
+    const speakBtn = document.createElement("button");
+    speakBtn.className = "mini-btn";
+    speakBtn.textContent = "🔊 Suno";
+    speakBtn.onclick = () => speakText(text);
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "mini-btn";
+    copyBtn.textContent = "Copy";
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied ✓";
+      setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+    };
+
+    actions.appendChild(speakBtn);
+    actions.appendChild(copyBtn);
+    bubble.appendChild(actions);
   }
+
+  row.appendChild(bubble);
+  chatBox.appendChild(row);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  return row;
 }
 
-async function speakText(text, btnEl = null) {
-  if (btnEl && btnEl === activeSpeakBtn) {
-    stopAudio();
-    return;
-  }
-
-  stopAudio();
-  ttsController = new AbortController();
-  if (btnEl) {
-    activeSpeakBtn = btnEl;
-    btnEl.textContent = "⏹️ Roko";
-  }
-
-  try {
-    const res = await fetch("/tts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-      signal: ttsController.signal
-    });
-    if (!res.ok) throw new Error("Voice HTTP " + res.status);
-
-    const blob = await res.blob();
-    const audioUrl = URL.createObjectURL(blob);
-    currentAudio = new Audio(audioUrl);
-    currentAudio.onended = () => stopAudio();
-    await currentAudio.play();
-  } catch (err) {
-    if (err.name !== "AbortError") console.error(err);
-    stopAudio();
-  }
+function showTyping() {
+  if (welcomeCard) welcomeCard.style.display = "none";
+  const row = document.createElement("div");
+  row.className = "msg-row ai";
+  row.innerHTML = `
+    <div class="ai-avatar">DS</div>
+    <div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>
+  `;
+  chatBox.appendChild(row);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  return row;
 }
 
-function stopMic() {
-  if (recognition && isListening) {
-    recognition.stop();
-  }
-  isListening = false;
-  micBtn.classList.remove("listening");
-  voiceBar.classList.add("hidden");
-}
-
-function toggleMic() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    alert("Tumhare browser mein Voice Input support nahi hai.");
-    return;
-  }
-
-  if (isListening) {
-    stopMic();
-    return;
-  }
-
-  recognition = new SpeechRecognition();
-  recognition.lang = "hi-IN";
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-
-  let finalTranscript = "";
-
-  recognition.onstart = () => {
-    isListening = true;
-    micBtn.classList.add("listening");
-    voiceBar.classList.remove("hidden");
-    voiceStatus.textContent = "Sun raha hoon... boliye";
-    stopAudio();
-  };
-
-  recognition.onresult = (event) => {
-    let interim = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const t = event.results[i][0].transcript;
-      if (event.results[i].isFinal) {
-        finalTranscript += t;
-      } else {
-        interim += t;
-      }
-    }
-    voiceStatus.textContent = finalTranscript || interim || "Sun raha hoon...";
-    if (finalTranscript.trim()) {
-      promptInput.value = finalTranscript.trim();
-      stopMic();
-      sendMessage();
-    }
-  };
-
-  recognition.onerror = (event) => {
-    console.error("Mic error:", event.error);
-    stopMic();
-    if (event.error === "not-allowed") {
-      alert("Mic permission blocked hai. HTTPS link (trycloudflare.com) se kholo.");
-    }
-  };
-
-  recognition.onend = () => {
-    stopMic();
-  };
-
-  recognition.start();
-}
-
-function addMsg(text, cls, showSpeak = false) {
-  const div = document.createElement("div");
-  div.className = "msg " + cls;
-  const span = document.createElement("div");
-  span.textContent = text;
-  div.appendChild(span);
-
-  let btn = null;
-  if (showSpeak) {
-    btn = document.createElement("button");
-    btn.className = "speak-btn";
-    btn.textContent = "🔊 Suno";
-    btn.onclick = () => speakText(span.textContent, btn);
-    div.appendChild(btn);
-  }
-
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-  return { span, btn };
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-IN";
+  utter.rate = 1.02;
+  window.speechSynthesis.speak(utter);
 }
 
 async function sendMessage() {
-  const text = promptInput.value.trim();
+  const text = userInput.value.trim();
   if (!text) return;
 
-  addMsg(text, "user");
-  promptInput.value = "";
-  sendBtn.disabled = true;
+  userInput.value = "";
+  userInput.style.height = "auto";
+  appendMessage("user", text);
+  chatHistory.push({ role: "user", content: text });
 
-  const { span: aiBox, btn: speakBtn } = addMsg("Thinking...", "ai", true);
+  const typingRow = showTyping();
+
   try {
     const res = await fetch("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text })
+      body: JSON.stringify({ message: text, history: chatHistory }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Server error");
+    typingRow.remove();
 
-    aiBox.textContent = data.reply;
-    chat.scrollTop = chat.scrollHeight;
+    const reply = data.reply || data.response || data.error || "Kuch gadbad ho gayi, dobara try karo.";
+    appendMessage("ai", reply);
+    chatHistory.push({ role: "assistant", content: reply });
 
-    if (autoSpeak) speakText(data.reply, speakBtn);
+    if (autoVoice) speakText(reply);
   } catch (err) {
-    aiBox.textContent = "Error: " + err.message;
+    typingRow.remove();
+    appendMessage("ai", "Network error: Server se connect nahi ho paya.");
   }
-
-  sendBtn.disabled = false;
 }
+
+// Voice Input (Mic)
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    isListening = true;
+    micBtn.classList.add("listening");
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    micBtn.classList.remove("listening");
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    userInput.value = transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = (event) => {
+    isListening = false;
+    micBtn.classList.remove("listening");
+    if (event.error === "not-allowed") {
+      alert("Mic permission blocked hai. Browser ke address bar icon se Microphone ko Allow kar do.");
+    }
+  };
+}
+
+micBtn.addEventListener("click", () => {
+  if (!recognition) {
+    alert("Is browser mein voice input supported nahi hai. Chrome try karo.");
+    return;
+  }
+  if (isListening) {
+    recognition.stop();
+  } else {
+    recognition.start();
+  }
+});

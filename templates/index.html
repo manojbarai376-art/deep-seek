@@ -4,36 +4,79 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DeepSeek AI</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <header>
-    <span class="title">DeepSeek AI</span>
-    <button id="autoVoiceBtn" class="voice-toggle on" onclick="toggleAutoVoice()">🔊 ON</button>
-  </header>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">DS</div>
+        <div class="brand-info">
+          <h1>DeepSeek AI</h1>
+          <span class="status-dot">Online</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="voiceToggle" class="pill-btn active" title="Auto Voice Reply">
+          <span class="icon">🔊</span>
+          <span class="label">ON</span>
+        </button>
+        <button id="clearBtn" class="icon-btn" title="New Chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
 
-  <div id="chat"></div>
+    <!-- Chat Area -->
+    <main id="chatBox" class="chat-box">
+      <div class="welcome-card" id="welcomeCard">
+        <div class="welcome-logo">DS</div>
+        <h2>Hi! Main DeepSeek hoon</h2>
+        <p>Kuch bhi puchho — coding, ideas, ya normal baat. Bolo ya type karo!</p>
+        <div class="suggestions">
+          <button class="chip" onclick="sendSuggestion('Aaj ka mausam ya koi cool tech idea batao')">💡 Cool tech idea</button>
+          <button class="chip" onclick="sendSuggestion('Python mein ek simple API kaise banate hain?')">🐍 Python API</button>
+          <button class="chip" onclick="sendSuggestion('Ek mast Hindi motivation line sunao')">🔥 Motivation</button>
+        </div>
+      </div>
+    </main>
 
-  <div id="voiceBar" class="voice-bar hidden">
-    <div class="wave-dots">
-      <span></span><span></span><span></span><span></span>
-    </div>
-    <span id="voiceStatus">Sun raha hoon... boliye</span>
-    <button class="cancel-mic" onclick="stopMic()">✕</button>
+    <!-- Bottom Input Dock -->
+    <footer class="composer-wrap">
+      <div class="composer">
+        <button id="micBtn" class="mic-btn" title="Bol kar puchho">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+
+        <textarea
+          id="userInput"
+          rows="1"
+          placeholder="Message DeepSeek..."
+          autocomplete="off"
+        ></textarea>
+
+        <button id="sendBtn" class="send-btn" title="Send (Enter)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="composer-hint">Enter se send • Shift + Enter se new line</div>
+    </footer>
   </div>
 
-  <footer>
-    <button id="micBtn" class="mic-btn" onclick="toggleMic()" title="Voice Input">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-        <line x1="12" y1="19" x2="12" y2="22"></line>
-      </svg>
-    </button>
-    <textarea id="prompt" placeholder="Bolo ya apna sawal likho..."></textarea>
-    <button id="sendBtn" onclick="sendMessage()">Send</button>
-  </footer>
-
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="/static/app.js"></script>
 </body>
 </html>
